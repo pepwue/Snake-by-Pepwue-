@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minijuego Snake - Custom Mode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <!-- Header Scoreboard & Level Tracker -->
+    <header class="scoreboard">
+      <div class="score-card level-card">
+        <div class="level-badge-container">
+          <span class="score-label">NIVEL</span>
+          <span id="level-display" class="level-value">0</span>
+        </div>
+        <div class="header-xp-bar-bg">
+          <div id="header-xp-bar-fill" class="header-xp-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="score-card">
+        <span class="score-label">PUNTOS</span>
+        <span id="score-display" class="score-value">0</span>
+      </div>
+      <div class="score-card highlight">
+        <span class="score-label">MÁXIMO</span>
+        <span id="highscore-display" class="highscore-value">0</span>
+      </div>
+      <div class="target-card">
+        <span class="target-label">META</span>
+        <span id="target-display" class="target-value">1000</span>
+      </div>
+    </header>
+
+    <div class="canvas-wrapper">
+      <canvas id="snakeCanvas" width="500" height="500"></canvas>
+
+      <!-- Start Screen Menu Overlay -->
+      <div id="start-overlay" class="overlay">
+        <h1 class="game-title">SNAKE</h1>
+
+        <!-- Mobile Game Style Level Banner -->
+        <div class="level-banner">
+          <div class="level-icon">
+            <span class="level-star">⭐</span>
+            <span id="overlay-level-num" class="level-number">0</span>
+          </div>
+          <div class="level-progress-wrapper">
+            <div class="level-progress-labels">
+              <span class="xp-title">PROGRESO DE JUGADOR</span>
+              <span id="xp-text" class="xp-count">0 / 1000 XP</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div id="xp-bar-fill" class="xp-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="subtitle">Selecciona la dificultad</p>
+        
+        <div class="difficulty-selector">
+          <button class="diff-btn active" data-diff="easy" data-req="0">
+            <span class="diff-name">Fácil</span>
+            <span class="diff-grid">20 x 20</span>
+          </button>
+          <button class="diff-btn locked" data-diff="medium" data-req="20">
+            <span class="diff-name">🔒 Niv. 20</span>
+            <span class="diff-grid">15 x 15</span>
+          </button>
+          <button class="diff-btn locked" data-diff="hard" data-req="30">
+            <span class="diff-name">🔒 Niv. 30</span>
+            <span class="diff-grid">10 x 10</span>
+          </button>
+          <button class="diff-btn locked" data-diff="custom" data-req="100">
+            <span class="diff-name">🔒 Niv. 100</span>
+            <span class="diff-grid">A tu gusto</span>
+          </button>
+        </div>
+
+        <!-- Custom Settings Panel -->
+        <div id="custom-settings-panel" class="custom-panel hidden">
+          <div class="custom-group">
+            <label for="custom-grid">Cuadrícula (5-50):</label>
+            <input type="number" id="custom-grid" min="5" max="50" value="20">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-speed">Velocidad (<span id="speed-val">110</span>ms):</label>
+            <input type="range" id="custom-speed" min="40" max="200" step="10" value="110">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-pts">Puntos/Manzana:</label>
+            <input type="number" id="custom-pts" min="1" max="1000" value="10">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-obs-freq">Obstáculo cada:</label>
+            <input type="number" id="custom-obs-freq" min="10" max="1000" step="10" value="100">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-obs-count">Obstáculos/Spawn:</label>
+            <input type="number" id="custom-obs-count" min="1" max="5" value="1">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-target">Meta Puntos:</label>
+            <input type="number" id="custom-target" min="50" max="10000" step="50" value="1000">
+          </div>
+
+          <div class="custom-group">
+            <label for="custom-max-apples">Máx. Manzanas:</label>
+            <input type="number" id="custom-max-apples" min="1" max="10" value="3">
+          </div>
+        </div>
+
+        <button id="start-btn" class="start-btn">COMENZAR</button>
+      </div>
+
+      <!-- Post-Game Animated Level Summary Overlay -->
+      <div id="level-summary-overlay" class="overlay summary-overlay hidden">
+        <h2 id="summary-title" class="summary-title">¡GAME OVER!</h2>
+
+        <div class="summary-score-card">
+          <span class="summary-score-label">PUNTOS CONSEGUIDOS</span>
+          <span id="summary-score-val" class="summary-score-val">+0</span>
+        </div>
+
+        <!-- Mobile Style Animated Level Banner -->
+        <div class="level-banner summary-banner">
+          <div id="summary-level-icon" class="level-icon">
+            <span class="level-star">⭐</span>
+            <span id="summary-level-num" class="level-number">0</span>
+          </div>
+          <div class="level-progress-wrapper">
+            <div class="level-progress-labels">
+              <span class="xp-title">PROGRESO DE NIVEL</span>
+              <span id="summary-xp-text" class="xp-count">0 / 1000 XP</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div id="summary-xp-bar-fill" class="xp-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <button id="summary-continue-btn" class="start-btn">CONTINUAR</button>
+      </div>
+
+      <!-- Dev Password Modal -->
+      <div id="dev-pass-modal" class="overlay dev-overlay hidden">
+        <div class="dev-header">
+          <span class="dev-badge">ACCESO RESTRINGIDO</span>
+          <h2>CÓDIGO DE ACCESO</h2>
+        </div>
+        <p class="dev-hint">Introduce la contraseña de Developer:</p>
+        <div class="custom-group" style="width: 80%; max-width: 280px; margin-top: 6px;">
+          <input type="password" id="dev-pass-input" placeholder="Contraseña..." style="text-align: center; font-size: 1.1rem; padding: 8px;">
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button id="dev-pass-submit" class="start-btn" style="padding: 8px 24px; font-size: 0.95rem; margin: 0;">ENTRAR</button>
+          <button id="dev-pass-cancel" class="dev-btn danger" style="padding: 8px 20px;">CANCELAR</button>
+        </div>
+        <p id="dev-pass-error" style="color: #ff3366; font-size: 0.8rem; height: 16px; margin-top: 6px; font-weight: 600;"></p>
+      </div>
+
+      <!-- Dev Test & Cheats Menu Overlay -->
+      <div id="dev-test-menu" class="overlay dev-overlay hidden">
+        <div class="dev-header">
+          <span class="dev-badge">DEV TOOL & CHEATS</span>
+          <h2>PANEL DE DESARROLLADOR</h2>
+        </div>
+
+        <div class="dev-sections-wrapper">
+          <!-- Category 1: Cheats & Modificadores -->
+          <div class="dev-category">
+            <span class="dev-category-title">🔥 CHEATS & MODIFICADORES DE JUEGO</span>
+            
+            <div class="dev-grid-3">
+              <button id="dev-btn-godmode" class="dev-btn highlight">God Mode: OFF</button>
+              <button id="dev-btn-addobs" class="dev-btn">+1 Obstáculo</button>
+              <button id="dev-btn-cleobs" class="dev-btn danger">Limpiar Mapa</button>
+            </div>
+
+            <div class="dev-cheat-row">
+              <span class="dev-sublabel">COLOR PERSONAJE:</span>
+              <div class="dev-grid-pills">
+                <button class="dev-color-btn active" data-skin="neon">Verde</button>
+                <button class="dev-color-btn" data-skin="cyan">Cian</button>
+                <button class="dev-color-btn" data-skin="pink">Rosa</button>
+                <button class="dev-color-btn" data-skin="gold">Fuego</button>
+                <button class="dev-color-btn" data-skin="rainbow">Rainbow</button>
+              </div>
+            </div>
+
+            <div class="dev-cheat-row">
+              <span class="dev-sublabel">VELOCIDAD EN CALIENTE:</span>
+              <div class="dev-grid-4">
+                <button class="dev-speed-btn" data-speed="160">Lenta</button>
+                <button class="dev-speed-btn active" data-speed="110">Normal</button>
+                <button class="dev-speed-btn" data-speed="70">Rápida</button>
+                <button class="dev-speed-btn" data-speed="40">Turbo</button>
+              </div>
+            </div>
+
+            <div class="dev-cheat-row">
+              <span class="dev-sublabel">MAPA (CUADRÍCULA):</span>
+              <div class="dev-grid-pills">
+                <button class="dev-grid-btn" data-grid="10">10x10</button>
+                <button class="dev-grid-btn" data-grid="15">15x15</button>
+                <button class="dev-grid-btn active" data-grid="20">20x20</button>
+                <button class="dev-grid-btn" data-grid="30">30x30</button>
+                <button class="dev-grid-btn" data-grid="50">50x50</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 2: Pantallas y Acciones -->
+          <div class="dev-category">
+            <span class="dev-category-title">🎮 PANTALLAS Y PUNTAJE</span>
+            <div class="dev-grid-4">
+              <button id="dev-btn-start" class="dev-btn">Inicio</button>
+              <button id="dev-btn-countdown" class="dev-btn">Regresiva</button>
+              <button id="dev-btn-win" class="dev-btn success">Victoria</button>
+              <button id="dev-btn-gameover" class="dev-btn danger">Game Over</button>
+            </div>
+            <div class="dev-grid-3" style="margin-top: 4px;">
+              <button id="dev-btn-addscore" class="dev-btn success">+100 Pts</button>
+              <button id="dev-btn-subscore" class="dev-btn danger">-100 Pts</button>
+              <button id="dev-btn-sound" class="dev-btn highlight">Trompeta</button>
+            </div>
+          </div>
+
+          <!-- Category 3: Control de Niveles -->
+          <div class="dev-category">
+            <span class="dev-category-title">⭐ CONTROL DE NIVELES (XP)</span>
+            <div class="dev-grid-pills">
+              <button id="dev-btn-lvl10" class="dev-pill">Niv. 0</button>
+              <button id="dev-btn-lvl20" class="dev-pill">Niv. 20</button>
+              <button id="dev-btn-lvl30" class="dev-pill">Niv. 30</button>
+              <button id="dev-btn-lvl100" class="dev-pill">Niv. 100</button>
+              <button id="dev-btn-resetlvl" class="dev-pill danger">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="dev-close-btn" class="start-btn close-dev">REANUDAR / CERRAR</button>
+      </div>
+    </div>
+
+    <footer class="controls-hint">
+      <span>Controles: <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
