@@ -82,9 +82,9 @@ Las dificultades disponibles están sujetas a umbrales mínimos de nivel. Los bo
 | Dificultad | Dimensión Tablero | Velocidad (Paso) | Requisito de Nivel | Estado Inicial |
 | :--- | :---: | :---: | :---: | :---: |
 | **Fácil** | $20 \times 20$ | $110\text{ ms}$ | **Nivel 0** | Desbloqueado |
-| **Intermedio** | $15 \times 15$ | $110\text{ ms}$ | **Nivel 20** ($20.000\text{ XP}$) | Bloqueado (`🔒 Niv. 20`) |
-| **Difícil** | $10 \times 10$ | $110\text{ ms}$ | **Nivel 30** ($30.000\text{ XP}$) | Bloqueado (`🔒 Niv. 30`) |
-| **Custom** | Ajustable ($5-50$) | Ajustable ($40-300\text{ ms}$) | **Nivel 100** ($100.000\text{ XP}$) | Bloqueado (`🔒 Niv. 100`) |
+| **Intermedio** | $15 \times 15$ | $110\text{ ms}$ | **Nivel 20** ($20.000\text{ XP}$) | Bloqueado (` Niv. 20`) |
+| **Difícil** | $10 \times 10$ | $110\text{ ms}$ | **Nivel 30** ($30.000\text{ XP}$) | Bloqueado (` Niv. 30`) |
+| **Custom** | Ajustable ($5-50$) | Ajustable ($40-300\text{ ms}$) | **Nivel 100** ($100.000\text{ XP}$) | Bloqueado (` Niv. 100`) |
 
 ### 4.3. Pantalla de Resumen Animado Pospartida
 Al concluir una partida (*Game Over* o *Victoria*), el sistema transiciona a la interfaz superpuesta `#level-summary-overlay`. Durante esta fase:
